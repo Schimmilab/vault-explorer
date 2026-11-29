@@ -9,6 +9,9 @@ import { initMinimap } from "./minimap";
 import { initSearch, buildNoteIndex, buildSystemIndex, SearchIndex } from "./search";
 import { initInsights } from "./insights";
 import { loadInspectorWidth, saveInspectorWidth } from "./store";
+import { initDesktop } from "./desktop";
+
+initDesktop();
 
 type Mode = "graph" | "pie" | "ring";
 

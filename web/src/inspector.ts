@@ -10,6 +10,10 @@ const md = new MarkdownIt({ html: false, linkify: true });
 const defaultLinkOpen =
   md.renderer.rules.link_open ??
   ((tokens, idx, options, _env, self) => self.renderToken(tokens, idx, options));
+// YAML-Frontmatter nicht als Fließtext rendern (markdown-it macht daraus
+// eine Linie + fette Überschrift); die Felder stehen ohnehin im Kopf.
+const ohneFrontmatter = (t: string) => t.replace(/^\uFEFF?---\r?\n[\s\S]*?\r?\n---[ \t]*(\r?\n|$)/, "");
+
 md.renderer.rules.link_open = (tokens, idx, options, env, self) => {
   const href = tokens[idx].attrGet("href") ?? "";
   if (/^https?:\/\//i.test(href)) {
@@ -129,7 +133,7 @@ export async function renderSystemItem(
   const raw = await getSystemFile(pfad).catch(() => "*(Vorschau nicht ladbar)*");
   if (el.dataset.current !== item.id) return; // inzwischen anderer Eintrag angeklickt
   const prev = el.querySelector<HTMLDivElement>("#sys-preview");
-  if (prev) prev.innerHTML = md.render(raw);
+  if (prev) prev.innerHTML = md.render(ohneFrontmatter(raw));
   applyHighlight(el, highlight, ["h2", ".desc", "#sys-preview"]);
 }
 
@@ -166,7 +170,7 @@ export function initInspector(
       <button id="open-btn">In App öffnen</button>
       ${linkList(outbound, "→ Ausgehend")}
       ${linkList(inbound, "← Eingehend")}
-      <div class="preview">${md.render(raw)}</div>
+      <div class="preview">${md.render(ohneFrontmatter(raw))}</div>
     `;
     el.querySelector<HTMLButtonElement>("#open-btn")!.onclick = () => openNote(id);
 
