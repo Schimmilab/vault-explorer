@@ -71,6 +71,16 @@ cd web && npm run dev
 
 Dann <http://localhost:5173> öffnen.
 
+### Als Claude-Desktop-App (ohne Server)
+
+Der Vault-Explorer läuft auch als installierte App in der [Claude-Desktop-App](https://claude.ai/download) (Artifact mit der Fähigkeit `desktop`). Die App darf `localhost` weder per `fetch` noch per `iframe` erreichen, deshalb braucht sie keinen Server: Sie startet beim Öffnen den Indexer (`python -m indexer.build`) als Prozess, liest dessen JSON-Dateien aus `~/.config/vault-explorer/data` und öffnet Notizen über die Desktop-API. „Vault neu laden“ lädt die App neu, der Indexer läuft dabei frisch.
+
+```bash
+cd web && npm run build:desktop     # → web/dist-desktop/vault-explorer.html (eine Datei)
+```
+
+Die Datei als Artifact mit `capabilities: {desktop: {}}` veröffentlichen, in der Claude-Desktop-App „Als App installieren“ wählen und den Vollzugriff erlauben. Pfade (Standard: Repo `~/workspace/vault-explorer`, Vault `~/ki-os`) lassen sich in der App per `localStorage` (`vaultx-repo`, `vaultx-vault`) überschreiben. Der Memory-Ordner wird aus dem echten Vault-Pfad abgeleitet wie in Claude Code. Die Browser-Variante oben bleibt unverändert; beide teilen denselben Frontend-Code (`web/src/api.ts` wählt den Datenweg).
+
 ## Konfiguration
 
 Alle Pfade sind über Umgebungsvariablen überschreibbar (Defaults in `config.py`):
