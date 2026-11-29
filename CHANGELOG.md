@@ -1,5 +1,21 @@
 # Changelog
 
+## v1.2.0 — 2026-11-29 (Claude-Desktop-App)
+
+- **Als Claude-Desktop-App installierbar, ohne Server.** Die App darf `localhost` weder per
+  `fetch` noch per `iframe` erreichen (CSP `connect-src`/`frame-src`, per Test-App belegt).
+  Deshalb startet sie den Indexer als Prozess, liest dessen JSON-Dateien aus
+  `~/.config/vault-explorer/data` und öffnet Notizen über die Desktop-API.
+- `web/src/api.ts` wählt den Datenweg: Browser wie bisher über `/api/*`, Desktop über Dateien.
+  Gleiche Schutzregeln wie der Server: Notizpfade bleiben im Vault, System-Dateien nur aus der
+  Ring-Whitelist.
+- `npm run build:desktop` baut `web/dist-desktop/vault-explorer.html` als eine Datei
+  (JS/CSS inline). Die fertige Datei hängt an diesem Release.
+- Memory-Ordner für den System-Ring wird aus dem echten Vault-Pfad abgeleitet wie in Claude Code.
+
+Fix (auch Browser): Der Inspektor rendert das YAML-Frontmatter nicht mehr als fetten
+Textblock über der Notiz.
+
 ## v1.1.0 — 2026-07-17 (M5: Post-Launch-Features)
 
 - **Externe Links** in der Vorschau öffnen in einem neuen Tab (`target=_blank`, `rel=noopener`).
