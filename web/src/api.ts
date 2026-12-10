@@ -55,6 +55,9 @@ const deskPromise: Promise<DeskCfg | null> = (async () => {
 export const isDesktop = async () => (await deskPromise) !== null;
 
 let indexed: Promise<void> | null = null;
+let lastIndexedAt: number | null = null;
+/** Zeitpunkt des letzten erfolgreichen Indexer-Laufs (Desktop), sonst null. */
+export const getLastIndexedAt = () => lastIndexedAt;
 async function runIndexer(c: DeskCfg): Promise<void> {
   await c.desk.fs.mkdir(c.data, { recursive: true });
   const python = c.win ? `${c.repo}/.venv/Scripts/python.exe` : `${c.repo}/.venv/bin/python`;
@@ -64,6 +67,7 @@ async function runIndexer(c: DeskCfg): Promise<void> {
     env: { VAULTX_VAULT: c.vault, VAULTX_DATA: c.data, VAULTX_MEMORY_DIR: c.memory, PYTHONUTF8: "1" },
   });
   if (r.code !== 0) throw new Error("Indexer: " + (r.stderr.trim().split("\n").pop() || "Exit " + r.code));
+  lastIndexedAt = Date.now();
 }
 function ensureIndexed(c: DeskCfg) { return (indexed ??= runIndexer(c)); }
 

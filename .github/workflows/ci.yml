@@ -38,12 +38,14 @@ jobs:
       - name: Set up Node
         uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "22"
           cache: npm
           cache-dependency-path: web/package-lock.json
       - name: Install deps
         run: npm ci
       - name: Typecheck
         run: npm run typecheck
+      - name: Unit-Tests
+        run: npm test
       - name: Build
         run: npm run build
