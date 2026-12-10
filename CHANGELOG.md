@@ -1,5 +1,15 @@
 # Changelog
 
+## v1.3.3 — 2026-12-11
+
+### Behoben
+- Desktop-App: Ein Fenster, das lange offen bleibt, zeigte den Stand vom Öffnen
+  (der Indexer lief nur beim Laden). Wird das Fenster wieder sichtbar und ist der
+  letzte Lauf älter als 10 Minuten, liest die App den Vault neu ein.
+
+### Intern
+- Erste Frontend-Unit-Tests (`npm test`, Node-Testrunner), CI auf Node 22.
+
 ## v1.3.2 — 2026-12-10
 
 ### Behoben

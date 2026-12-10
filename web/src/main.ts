@@ -1,5 +1,6 @@
 // web/src/main.ts
-import { getGraph, getInsights, getSystem, reloadData, SystemItem } from "./api";
+import { getGraph, getInsights, getLastIndexedAt, getSystem, isDesktop, reloadData, SystemItem } from "./api";
+import { shouldReindex } from "./stale";
 import { initGraph } from "./graph";
 import { initHulls } from "./hulls";
 import { initInspector, renderSystemItem } from "./inspector";
@@ -250,6 +251,17 @@ async function boot() {
 
   // Vault neu einlesen: Server-Cache leeren, dann Seite neu laden (holt Graph +
   // System + Index frisch; die Handanordnung überlebt via localStorage).
+  // Desktop: Fenster lange offen → beim Zurückholen neu einlesen (Seite neu laden
+  // startet den Indexer frisch), damit keine Stunden alten Zahlen stehen bleiben.
+  const reindexIfStale = async () => {
+    if (!(await isDesktop())) return;
+    if (shouldReindex(getLastIndexedAt(), Date.now(), document.visibilityState === "visible")) {
+      location.reload();
+    }
+  };
+  document.addEventListener("visibilitychange", reindexIfStale);
+  window.addEventListener("focus", reindexIfStale);
+
   const reloadBtn = document.getElementById("reload-data") as HTMLButtonElement;
   reloadBtn.addEventListener("click", async () => {
     reloadBtn.disabled = true;
