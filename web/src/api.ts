@@ -26,10 +26,11 @@ interface Desk {
   shell: { openPath(p: string): Promise<void> };
   os: { homedir(): Promise<string> };
 }
-interface DeskCfg { desk: Desk; repo: string; vault: string; data: string; memory: string }
+interface DeskCfg { desk: Desk; repo: string; vault: string; data: string; memory: string; win: boolean }
 
 // Pfade überschreibbar per localStorage (vaultx-repo / vaultx-vault), damit das
-// öffentliche Repo keine persönlichen Pfade enthält.
+// öffentliche Repo keine persönlichen Pfade enthält. Für einen eigenen Build lassen
+// sich die Standardpfade per VITE_VAULTX_REPO / VITE_VAULTX_VAULT vorgeben.
 const deskPromise: Promise<DeskCfg | null> = (async () => {
   const use = (window as unknown as { claude?: { use?: (n: string) => Promise<unknown> } }).claude?.use;
   if (!use) return null;
@@ -37,14 +38,17 @@ const deskPromise: Promise<DeskCfg | null> = (async () => {
   if (!desk?.fs || !desk.childProcess) return null;
   const home = await desk.os.homedir();
   const ls = (k: string) => { try { return localStorage.getItem(k) || ""; } catch { return ""; } };
-  const repo = ls("vaultx-repo") || `${home}/workspace/vault-explorer`;
-  let vault = ls("vaultx-vault") || `${home}/ki-os`;
+  const win = /^[A-Za-z]:[\\/]/.test(home);
+  const repo = ls("vaultx-repo") || import.meta.env.VITE_VAULTX_REPO || `${home}/workspace/vault-explorer`;
+  let vault = ls("vaultx-vault") || import.meta.env.VITE_VAULTX_VAULT || `${home}/ki-os`;
   // Echten Pfad auflösen (~/ki-os ist oft ein Symlink): daraus leitet Claude Code
-  // den Projekt-Slug des Memory-Ordners ab.
-  const real = await desk.childProcess.exec(`cd "${vault}" && pwd -P`, { timeout: 5000 }).catch(() => null);
-  if (real?.code === 0 && real.stdout.trim()) vault = real.stdout.trim();
+  // den Projekt-Slug des Memory-Ordners ab. Unter Windows gibt es kein `pwd -P`.
+  if (!win) {
+    const real = await desk.childProcess.exec(`cd "${vault}" && pwd -P`, { timeout: 5000 }).catch(() => null);
+    if (real?.code === 0 && real.stdout.trim()) vault = real.stdout.trim();
+  }
   const memory = `${home}/.claude/projects/${vault.replace(/[^A-Za-z0-9]/g, "-")}/memory`;
-  return { desk, repo, vault, data: `${home}/.config/vault-explorer/data`, memory };
+  return { desk, repo, vault, data: `${home}/.config/vault-explorer/data`, memory, win };
 })();
 
 export const isDesktop = async () => (await deskPromise) !== null;
@@ -52,9 +56,11 @@ export const isDesktop = async () => (await deskPromise) !== null;
 let indexed: Promise<void> | null = null;
 async function runIndexer(c: DeskCfg): Promise<void> {
   await c.desk.fs.mkdir(c.data, { recursive: true });
-  const r = await c.desk.childProcess.exec(`"${c.repo}/.venv/bin/python" -m indexer.build`, {
+  const python = c.win ? `${c.repo}/.venv/Scripts/python.exe` : `${c.repo}/.venv/bin/python`;
+  const r = await c.desk.childProcess.exec(`"${python}" -m indexer.build`, {
     cwd: c.repo, timeout: 120000,
-    env: { VAULTX_VAULT: c.vault, VAULTX_DATA: c.data, VAULTX_MEMORY_DIR: c.memory },
+    // PYTHONUTF8: Windows-Konsolen sind cp1252, die Abschlusszeile des Indexers enthält „→“.
+    env: { VAULTX_VAULT: c.vault, VAULTX_DATA: c.data, VAULTX_MEMORY_DIR: c.memory, PYTHONUTF8: "1" },
   });
   if (r.code !== 0) throw new Error("Indexer: " + (r.stderr.trim().split("\n").pop() || "Exit " + r.code));
 }
