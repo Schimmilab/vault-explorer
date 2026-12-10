@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v1.3.0 — 2026-12-10 (Kennzahlen)
 
 - **Kennzahlen-Leiste** unter den Bedienelementen: Anzahl Notizen, Verbindungen zwischen Notizen (je Richtung einmal, ohne Selbstverweise) und tote Links. Backend liefert sie als `stats` in `/api/insights` bzw. `insights.json` (`indexer.insights.stats`).
 
