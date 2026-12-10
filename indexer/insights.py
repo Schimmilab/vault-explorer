@@ -16,3 +16,17 @@ def hubs(graph: Graph, top: int = 10) -> list[str]:
 def dead_links(graph: Graph) -> list[dict]:
     """Kanten, deren Ziel nicht existiert."""
     return [{"source": e.source, "target": e.target} for e in graph.edges if e.broken]
+
+
+def stats(graph: Graph) -> dict:
+    """Kennzahlen des Vaults: Notizen, Verbindungen zwischen Notizen, tote Links.
+
+    Eine Verbindung ist ein Paar Quelle→Ziel zwischen zwei vorhandenen Notizen,
+    einmal gezählt, egal wie oft der Link in der Notiz steht; Selbstverweise zählen nicht.
+    """
+    links = {(e.source, e.target) for e in graph.edges if not e.broken and e.source != e.target}
+    return {
+        "notes": len(graph.nodes),
+        "links": len(links),
+        "dead_links": sum(1 for e in graph.edges if e.broken),
+    }

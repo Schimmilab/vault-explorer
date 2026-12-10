@@ -21,3 +21,25 @@ def test_dead_links(mini_vault):
     g = build_graph(mini_vault)
     d = dead_links(g)
     assert d == [{"source": "01-context/a.md", "target": "01-context/fehlt.md"}]
+
+
+def test_stats_mini_vault(mini_vault):
+    from indexer.insights import stats
+    s = stats(build_graph(mini_vault))
+    # CLAUDE, a, b, orphan — Papierkorb und .claude zählen nicht
+    assert s["notes"] == 4
+    # CLAUDE→a, CLAUDE→b, a→b; der tote Link a→fehlt zählt nicht als Verbindung
+    assert s["links"] == 3
+    assert s["dead_links"] == 1
+
+
+def test_stats_counts_each_pair_once(tmp_path):
+    """Doppelte Links und Selbstverweise blähen die Zahl nicht auf."""
+    from indexer.insights import stats
+    root = tmp_path / "v"
+    root.mkdir()
+    (root / "a.md").write_text("[B](b.md) und nochmal [B](b.md), dazu [ich](a.md)\n", encoding="utf-8")
+    (root / "b.md").write_text("[A](a.md)\n", encoding="utf-8")
+    s = stats(build_graph(root))
+    assert s["notes"] == 2
+    assert s["links"] == 2  # a→b und b→a, je einmal; a→a nicht

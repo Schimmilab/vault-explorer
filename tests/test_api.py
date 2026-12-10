@@ -98,6 +98,7 @@ def test_insights_endpoint(client):
     assert "CLAUDE.md" in body["orphans"]
     assert "01-context/b.md" in body["hubs"]
     assert {"source": "01-context/a.md", "target": "01-context/fehlt.md"} in body["dead_links"]
+    assert body["stats"] == {"notes": 4, "links": 3, "dead_links": 1}
 
 
 def test_system_endpoint(client):

@@ -6,7 +6,7 @@ from pathlib import Path
 import config
 from .vault import build_graph
 from .search import build_docs
-from .insights import orphans, hubs, dead_links
+from .insights import orphans, hubs, dead_links, stats
 from .system import build_system
 
 
@@ -25,7 +25,7 @@ def build_all(vault_root: Path, out_dir: Path) -> dict:
     )
     (out_dir / "insights.json").write_text(
         json.dumps(
-            {"orphans": orphans(graph), "hubs": hubs(graph), "deadLinks": dead_links(graph)},
+            {"orphans": orphans(graph), "hubs": hubs(graph), "deadLinks": dead_links(graph), "stats": stats(graph)},
             ensure_ascii=False, indent=2,
         ),
         encoding="utf-8",

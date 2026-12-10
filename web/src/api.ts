@@ -16,7 +16,8 @@ export interface SearchDoc { id: string; title: string; area: string; text: stri
 export interface SystemItem { id: string; label: string; segment: string; meta: Record<string, string>; }
 export interface SystemData { segments: Record<string, SystemItem[]>; counts: Record<string, number>; }
 export interface DeadLink { source: string; target: string; }
-export interface InsightsData { orphans: string[]; hubs: string[]; dead_links: DeadLink[]; }
+export interface VaultStats { notes: number; links: number; dead_links: number }
+export interface InsightsData { orphans: string[]; hubs: string[]; dead_links: DeadLink[]; stats?: VaultStats }
 
 // ── Desktop-Modus ────────────────────────────────────────────────────────────
 interface Desk {
@@ -115,7 +116,7 @@ export const getInsights = async (): Promise<InsightsData> => {
   if (!(await deskPromise)) return j<InsightsData>("/api/insights");
   // build.py schreibt "deadLinks", die API liefert "dead_links".
   const d = await readJson<InsightsData & { deadLinks?: DeadLink[] }>("insights.json");
-  return { orphans: d.orphans, hubs: d.hubs, dead_links: d.dead_links ?? d.deadLinks ?? [] };
+  return { orphans: d.orphans, hubs: d.hubs, dead_links: d.dead_links ?? d.deadLinks ?? [], stats: d.stats };
 };
 
 export const reloadData = async () => {
