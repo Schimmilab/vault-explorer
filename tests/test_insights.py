@@ -43,3 +43,26 @@ def test_stats_counts_each_pair_once(tmp_path):
     s = stats(build_graph(root))
     assert s["notes"] == 2
     assert s["links"] == 2  # a→b und b→a, je einmal; a→a nicht
+
+
+def test_dead_links_only_real_ones(tmp_path):
+    """Links auf vorhandene Nicht-Markdown-Dateien und Ordner sind nicht tot;
+    fehlende Dateien jeder Art schon. node_modules zählt nicht zum Vault."""
+    root = tmp_path / "v"
+    (root / "assets").mkdir(parents=True)
+    (root / "assets" / "bild.png").write_bytes(b"png")
+    (root / "skript.py").write_text("print(1)\n", encoding="utf-8")
+    (root / "node_modules" / "pkg").mkdir(parents=True)
+    (root / "node_modules" / "pkg" / "README.md").write_text("[x](//docs/api.md)\n", encoding="utf-8")
+    (root / "a.md").write_text(
+        "[Bild als Link](assets/bild.png) · [Skript](skript.py) · [Ordner](assets) · "
+        "[fehlt](weg.md) · [fehlendes PDF](doku.pdf) · [B](b.md)\n",
+        encoding="utf-8",
+    )
+    (root / "b.md").write_text("# B\n", encoding="utf-8")
+    g = build_graph(root)
+    assert sorted(n.id for n in g.nodes) == ["a.md", "b.md"]  # node_modules raus
+    dead = sorted(d["target"] for d in dead_links(g))
+    assert dead == ["doku.pdf", "weg.md"]  # Gegenprobe: echte Fehler bleiben sichtbar
+    from indexer.insights import stats
+    assert stats(g) == {"notes": 2, "links": 1, "dead_links": 2}

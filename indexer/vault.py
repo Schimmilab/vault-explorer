@@ -46,11 +46,23 @@ def _area(relpath: str) -> str:
     return parts[0] if len(parts) > 1 else "(root)"
 
 
+# Ordner, die kein Vault-Wissen enthalten (Papierkorb, Abhängigkeiten).
+_EXCLUDED_DIRS = {"_papierkorb", "node_modules", "venv", "__pycache__"}
+
+
 def _included(path: Path, root: Path) -> bool:
     parts = path.relative_to(root).parts
-    if any(p.startswith(".") for p in parts):  # .git, .claude …
+    if any(p.startswith(".") for p in parts):  # .git, .claude, .venv …
         return False
-    return "_papierkorb" not in parts
+    return not any(p in _EXCLUDED_DIRS for p in parts)
+
+
+def _exists(p: Path) -> bool:
+    """exists(), das bei Linkzielen mit ungültigen Zeichen (Windows) nicht wirft."""
+    try:
+        return p.exists()
+    except (OSError, ValueError):
+        return False
 
 
 def build_graph(vault_root: Path) -> Graph:
@@ -75,6 +87,10 @@ def build_graph(vault_root: Path) -> Graph:
 
     edges: list[Edge] = []
     for source, target in pending:
+        if target not in nodes and _exists(vault_root / target):
+            # Vorhandene Datei, die keine Notiz im Graph ist (Bild, Skript, PDF, Ordner,
+            # .claude/…): kein toter Link, aber auch keine Notiz-Kante.
+            continue
         broken = target not in nodes
         edges.append(Edge(source=source, target=target, broken=broken))
         nodes[source].out_degree += 1
