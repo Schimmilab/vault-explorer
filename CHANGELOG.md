@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v1.3.1 — 2026-12-10 (tote Links ohne Fehlalarme)
 
 - **Tote Links ohne Fehlalarme:** Links auf vorhandene Bilder, Skripte, PDFs und Ordner gelten nicht mehr als tot (keine Kante, kein Befund). Links aus dem Vault heraus (anderes Repo, `~/…`, absolute Pfade) und Beispiel-Links in Code-Blöcken bzw. Inline-Code zählen nicht. `node_modules`, `venv`, `__pycache__` werden nicht indiziert. Echtes Vault: 1.165 → 68 tote Links, 1.982 → 1.949 Notizen.
 
