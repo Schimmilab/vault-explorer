@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "typecheck": "tsc --noEmit -p .",
     "build:desktop": "vite build && node scripts/desktop-bundle.mjs"
   },
   "dependencies": {

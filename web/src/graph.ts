@@ -5,6 +5,9 @@ import fcose from "cytoscape-fcose";
 import type { GraphData } from "./api";
 import { loadState, saveState, loadPositions, savePositions, clearPositions } from "./store";
 
+// @types/cytoscape kennt nur den alten Alias "roundrectangle"; Cytoscape 3.x versteht beide.
+const BG_SHAPE = "round-rectangle" as "roundrectangle";
+
 cytoscape.use(fcose);
 
 export interface GraphController {
@@ -177,9 +180,9 @@ export function initGraph(container: HTMLElement, data: GraphData): GraphControl
           "text-opacity": 1,
           "text-background-color": "#0e1116",
           "text-background-opacity": 0.5,
-          "text-background-padding": 3,
-          "text-background-shape": "round-rectangle",
-          padding: 12,
+          "text-background-padding": "3px",
+          "text-background-shape": BG_SHAPE,
+          padding: "12px",
           "z-index": 4,
         },
       },
@@ -219,8 +222,8 @@ export function initGraph(container: HTMLElement, data: GraphData): GraphControl
           "text-opacity": 1,
           "text-background-color": "#0e1116",
           "text-background-opacity": 0.72,
-          "text-background-padding": 3,
-          "text-background-shape": "round-rectangle",
+          "text-background-padding": "3px",
+          "text-background-shape": BG_SHAPE,
           "border-width": 3,
           "border-color": "#ffffff",
           "z-index": 50,
@@ -272,9 +275,9 @@ export function initGraph(container: HTMLElement, data: GraphData): GraphControl
     });
     cx /= kids.length;
     cyy /= kids.length;
-    kids.forEach((k) =>
-      k.position({ x: cx + (k.position("x") - cx) * ratio, y: cyy + (k.position("y") - cyy) * ratio }),
-    );
+    kids.forEach((k) => {
+      k.position({ x: cx + (k.position("x") - cx) * ratio, y: cyy + (k.position("y") - cyy) * ratio });
+    });
   }
 
   /** Neuer Knoten ohne gespeicherte Position: nahe den Geschwistern seines Clusters absetzen. */
@@ -310,7 +313,7 @@ export function initGraph(container: HTMLElement, data: GraphData): GraphControl
 
     const saved = loadPositions(depth);
     const notes = cy.nodes(".note");
-    const covered = saved ? notes.filter((n) => saved[n.id()]).length : 0;
+    const covered = saved ? notes.filter((n) => Boolean(saved[n.id()])).length : 0;
 
     if (saved && notes.length > 0 && covered >= notes.length * 0.6) {
       // Gespeicherte Anordnung wiederherstellen (kein Neu-Layout).
