@@ -27,3 +27,25 @@ def test_resolve_drops_external_and_anchor():
     assert resolve_target("a.md", "https://example.com") is None
     assert resolve_target("a.md", "#abschnitt") is None
     assert resolve_target("a.md", "b.md#teil") == "b.md"
+
+
+def test_resolve_outside_vault_is_none():
+    """Links, die über den Vault-Root hinaus zeigen (anderes Repo, Home), sind nicht unsere."""
+    from indexer.links import resolve_target
+    assert resolve_target("04-projects/x/README.md", "../../../../workspace/finanz/plan.md") is None
+    assert resolve_target("a.md", "../anderes-repo/docs/PLAN.md") is None
+    assert resolve_target("a.md", "/Users/x/datei.md") is None
+    assert resolve_target("a.md", "~/workspace/x.md") is None
+    # Gegenprobe: innerhalb des Vaults bleibt es ein Ziel
+    assert resolve_target("04-projects/x/README.md", "../../01-context/ich.md") == "01-context/ich.md"
+
+
+def test_parse_links_skips_code():
+    from indexer.links import parse_links
+    md = (
+        "Echt: [A](a.md)\n"
+        "```python\n(root / 'x.md').write_text('[B](b.md)')\n```\n"
+        "Inline `[C](c.md)` zählt nicht, [D](d.md) schon.\n"
+        "~~~\n[E](e.md)\n~~~\n"
+    )
+    assert [t for t, _ in parse_links(md)] == ["a.md", "d.md"]

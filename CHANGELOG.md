@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Tote Links ohne Fehlalarme:** Links auf vorhandene Bilder, Skripte, PDFs und Ordner gelten nicht mehr als tot (keine Kante, kein Befund). Links aus dem Vault heraus (anderes Repo, `~/…`, absolute Pfade) und Beispiel-Links in Code-Blöcken bzw. Inline-Code zählen nicht. `node_modules`, `venv`, `__pycache__` werden nicht indiziert. Echtes Vault: 1.165 → 68 tote Links, 1.982 → 1.949 Notizen.
+
 ## v1.3.0 — 2026-12-10 (Kennzahlen)
 
 - **Kennzahlen-Leiste** unter den Bedienelementen: Anzahl Notizen, Verbindungen zwischen Notizen (je Richtung einmal, ohne Selbstverweise) und tote Links. Backend liefert sie als `stats` in `/api/insights` bzw. `insights.json` (`indexer.insights.stats`).
