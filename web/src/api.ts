@@ -75,9 +75,11 @@ async function readJson<T>(name: string): Promise<T> {
 /** Gleiche Containment-Prüfung wie server._safe_path: keine Pfade aus dem Vault heraus. */
 function safeNotePath(c: DeskCfg, id: string): string {
   const teile: string[] = [];
-  for (const t of id.split("/")) {
+  // An / UND \ trennen: unter Windows ist auch der Backslash ein Trenner, sonst
+  // käme "..\\..\\x" an der Prüfung vorbei. ":" (Laufwerk, Alternate Data Stream) nie.
+  for (const t of id.split(/[\\/]/)) {
     if (!t || t === ".") continue;
-    if (t === "..") throw new Error("outside vault");
+    if (t === ".." || t.includes(":")) throw new Error("outside vault");
     teile.push(t);
   }
   if (!teile.length) throw new Error("outside vault");
