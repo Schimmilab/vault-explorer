@@ -60,9 +60,17 @@ def test_dead_links_only_real_ones(tmp_path):
         encoding="utf-8",
     )
     (root / "b.md").write_text("# B\n", encoding="utf-8")
+    (root / "Mit Leerzeichen.pdf").write_bytes(b"pdf")
+    (root / "c.md").write_text(
+        "[PDF](Mit%20Leerzeichen.pdf) · [fehlt kodiert](Fehlt%20auch.pdf) · "
+        "[lokal](file:///Users/x/y.pdf) · [Vorlage]({projektname}/README.md) · "
+        "[Prosa](Warum das so ist)\n",
+        encoding="utf-8",
+    )
     g = build_graph(root)
-    assert sorted(n.id for n in g.nodes) == ["a.md", "b.md"]  # node_modules raus
+    assert sorted(n.id for n in g.nodes) == ["a.md", "b.md", "c.md"]  # node_modules raus
     dead = sorted(d["target"] for d in dead_links(g))
-    assert dead == ["doku.pdf", "weg.md"]  # Gegenprobe: echte Fehler bleiben sichtbar
+    # Gegenprobe: echte Fehler bleiben sichtbar, auch prozentkodiert
+    assert dead == ["Fehlt auch.pdf", "doku.pdf", "weg.md"]
     from indexer.insights import stats
-    assert stats(g) == {"notes": 2, "links": 1, "dead_links": 2}
+    assert stats(g) == {"notes": 3, "links": 1, "dead_links": 3}

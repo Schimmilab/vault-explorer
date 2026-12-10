@@ -49,3 +49,25 @@ def test_parse_links_skips_code():
         "~~~\n[E](e.md)\n~~~\n"
     )
     assert [t for t, _ in parse_links(md)] == ["a.md", "d.md"]
+
+
+def test_parse_links_prose_in_parentheses():
+    """Fließtext in Klammern ist kein Link; ein Pfad mit Erklärung dahinter schon."""
+    from indexer.links import parse_links
+    md = (
+        "[Warum Gemeinschaft](Warum Gemeinschaft Arbeit ist) · "
+        "[memo](gibt es nur im Memory) · "
+        "[Titel](a.md \"Hover-Titel\") · "
+        "[Hinweis](b.md → 08-resources/wissen/) · "
+        "[Ordner](sub/ ist hier)\n"
+    )
+    assert [t for t, _ in parse_links(md)] == ["a.md", "b.md", "sub/"]
+
+
+def test_resolve_skips_file_urls_and_placeholders_and_unquotes():
+    from indexer.links import resolve_target
+    assert resolve_target("a.md", "file:///Users/x/doku.pdf") is None
+    assert resolve_target("x/a.md", "{gruppe}/{projektname}/README.md") is None
+    assert resolve_target("a.md", "<pfad>.md") is None
+    # %20 wird dekodiert: so findet der Indexer die echte Datei mit Leerzeichen
+    assert resolve_target("x/a.md", "Mein%20Dokument.pdf") == "x/Mein Dokument.pdf"

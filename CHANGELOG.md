@@ -1,5 +1,15 @@
 # Changelog
 
+## v1.3.2 — 2026-12-10
+
+### Behoben
+- Tote Links: letzte Fehlalarme des Parsers entfernt. `file://`-Links, Platzhalter
+  aus Vorlagen (`{projektname}`, `<pfad>`) und Fließtext in Klammern
+  (`[x](Warum das so ist)`) zählen nicht mehr als Link; prozentkodierte Pfade
+  (`%20`) werden dekodiert. Ein Pfad mit Erklärung dahinter
+  (`[x](datei.md → ordner/)`) bleibt ein Link und wird geprüft.
+  Am echten Vault: 16 → 0.
+
 ## v1.3.1 — 2026-12-10 (tote Links ohne Fehlalarme)
 
 - **Tote Links ohne Fehlalarme:** Links auf vorhandene Bilder, Skripte, PDFs und Ordner gelten nicht mehr als tot (keine Kante, kein Befund). Links aus dem Vault heraus (anderes Repo, `~/…`, absolute Pfade) und Beispiel-Links in Code-Blöcken bzw. Inline-Code zählen nicht. `node_modules`, `venv`, `__pycache__` werden nicht indiziert. Echtes Vault: 1.165 → 68 tote Links, 1.982 → 1.949 Notizen.
