@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Kennzahlen-Leiste** unter den Bedienelementen: Anzahl Notizen, Verbindungen zwischen Notizen (je Richtung einmal, ohne Selbstverweise) und tote Links. Backend liefert sie als `stats` in `/api/insights` bzw. `insights.json` (`indexer.insights.stats`).
+
 ## v1.2.1 — 2026-12-10 (Desktop-App unter Windows)
 
 - **Die Desktop-App läuft jetzt auch unter Windows** (#1): Indexer über

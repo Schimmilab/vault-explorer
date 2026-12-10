@@ -1,5 +1,5 @@
 // web/src/main.ts
-import { getGraph, getSystem, reloadData, SystemItem } from "./api";
+import { getGraph, getInsights, getSystem, reloadData, SystemItem } from "./api";
 import { initGraph } from "./graph";
 import { initHulls } from "./hulls";
 import { initInspector, renderSystemItem } from "./inspector";
@@ -8,6 +8,7 @@ import { initPie } from "./pie";
 import { initMinimap } from "./minimap";
 import { initSearch, buildNoteIndex, buildSystemIndex, SearchIndex } from "./search";
 import { initInsights } from "./insights";
+import { renderStats } from "./stats";
 import { loadInspectorWidth, saveInspectorWidth } from "./store";
 import { initDesktop } from "./desktop";
 
@@ -277,6 +278,8 @@ async function boot() {
       openNote(id);
     },
   );
+  // Kennzahlen-Leiste unter den Bedienelementen (Notizen, Verbindungen, tote Links).
+  getInsights().then((d) => renderStats(document.getElementById("vault-stats")!, d.stats)).catch(() => {});
   const insToggle = document.getElementById("toggle-insights") as HTMLButtonElement;
   insToggle.addEventListener("click", () => insightsEl.classList.toggle("hidden"));
 

@@ -13,7 +13,7 @@ import config
 from indexer.vault import build_graph
 from indexer.search import build_docs
 from indexer.system import build_system
-from indexer.insights import orphans, hubs, dead_links
+from indexer.insights import orphans, hubs, dead_links, stats
 
 app = FastAPI(title="Vault-Explorer")
 _cache: dict = {}
@@ -96,9 +96,9 @@ def note(note_id: str):
 
 @app.get("/api/insights")
 def insights():
-    """Wartungs-Analysen über den Graph: Orphans, Hubs, tote Links."""
+    """Wartungs-Analysen über den Graph: Orphans, Hubs, tote Links, Kennzahlen."""
     g = _graph()
-    return {"orphans": orphans(g), "hubs": hubs(g), "dead_links": dead_links(g)}
+    return {"orphans": orphans(g), "hubs": hubs(g), "dead_links": dead_links(g), "stats": stats(g)}
 
 
 @app.get("/api/search-index")
