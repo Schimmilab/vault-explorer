@@ -1,5 +1,15 @@
 # Changelog
 
+## v1.2.1 — 2026-12-10 (Desktop-App unter Windows)
+
+- **Die Desktop-App läuft jetzt auch unter Windows** (#1): Indexer über
+  `.venv/Scripts/python.exe`, kein `pwd -P` (gibt es unter Windows nicht), Indexer mit
+  `PYTHONUTF8=1` (Windows-Konsolen sind cp1252, die Abschlusszeile enthält „→“ und brach ab).
+- Standardpfade für eigene Builds per `VITE_VAULTX_REPO` / `VITE_VAULTX_VAULT`
+  (localStorage-Overrides gewinnen weiter).
+- **Sicherheit (#2):** Die Pfadprüfung für Notizen trennt jetzt auch an `\` und lehnt `:` ab.
+  Unter Windows wäre `..\..\x` sonst an der Prüfung vorbei aus dem Vault heraus gekommen.
+
 ## v1.2.0 — 2026-11-29 (Claude-Desktop-App)
 
 - **Als Claude-Desktop-App installierbar, ohne Server.** Die App darf `localhost` weder per
